@@ -19,6 +19,9 @@
   "build": {
     "appId": "com.eightstudio.velo.suite",
     "productName": "Velo Suite",
+    "directories": {
+      "output": "dist-electron"
+    },
     "files": ["dist/**/*", "electron/**/*"],
     "win": {
       "target": "nsis",
