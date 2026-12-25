@@ -7,6 +7,7 @@ import type {
   VeloModuleId,
 } from '../packages/shared/src/types';
 import { VeloHubLoginGate, VeloSubsLoginGate } from './components/AuthGates';
+import { StandaloneAppShell } from './components/StandaloneAppShell';
 import { VeloHubView } from './components/VeloHubView';
 import { VeloSubsView } from './components/VeloSubsView';
 import {
@@ -234,6 +235,20 @@ export default function App() {
     }
     setSubsAuthenticated(false);
   }, []);
+
+  const appTarget = (import.meta.env.VITE_APP_TARGET as string | undefined) || 'suite';
+  if (appTarget === 'ops' || appTarget === 'ess') {
+    return (
+      <StandaloneAppShell
+        mode={appTarget}
+        isOfflineMode={isOfflineMode}
+        onToggleOffline={handleToggleOffline}
+        pendingOps={pendingOps}
+        onEnqueueOp={handleEnqueueOp}
+        onFlushQueue={flushOfflineQueue}
+      />
+    );
+  }
 
   if (loadError) {
     return (

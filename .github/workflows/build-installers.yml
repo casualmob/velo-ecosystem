@@ -23,6 +23,7 @@ jobs:
       - run: npm install --no-save --legacy-peer-deps electron electron-builder
       - run: npm run build:exe
         env:
+          VITE_APP_TARGET: suite
           VITE_CLOUDFLARE_WORKER_URL: https://velo.veloerpsystem.workers.dev
           VITE_INSTALLER_BASE_URL: https://github.com/casualmob/velo-ecosystem/releases/latest/download
       - uses: actions/upload-artifact@v4
@@ -45,6 +46,7 @@ jobs:
       - run: npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
       - name: Build Velo Operations APK (POS + Flow)
         env:
+          VITE_APP_TARGET: ops
           VITE_CLOUDFLARE_WORKER_URL: https://velo.veloerpsystem.workers.dev
           VITE_INSTALLER_BASE_URL: https://github.com/casualmob/velo-ecosystem/releases/latest/download
         run: |
@@ -62,6 +64,7 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk ../release-apks/Velo-Operations.apk
       - name: Build Velo ESS APK (Absensi HP)
         env:
+          VITE_APP_TARGET: ess
           VITE_CLOUDFLARE_WORKER_URL: https://velo.veloerpsystem.workers.dev
           VITE_INSTALLER_BASE_URL: https://github.com/casualmob/velo-ecosystem/releases/latest/download
         run: |

@@ -112,8 +112,15 @@ export async function veloFetch(input: RequestInfo | URL, init?: RequestInit): P
     }
   }
 
+  const isLocalHttpServer =
+    typeof window !== 'undefined' &&
+    (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
   const standalone = isStandaloneAppRuntime();
-  const workerBase = (import.meta.env.VITE_CLOUDFLARE_WORKER_URL as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+  const workerBase = isLocalHttpServer
+    ? ''
+    : ((import.meta.env.VITE_CLOUDFLARE_WORKER_URL as string | undefined)?.trim().replace(/\/$/, '') ?? '');
 
   // In standalone APK / EXE, /api/hub/state & /api/subs/dashboard use local offline state directly
   // unless an explicit remote backend is available for sync/trial/midtrans.
