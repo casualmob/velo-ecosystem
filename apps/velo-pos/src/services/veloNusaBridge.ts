@@ -2,11 +2,11 @@ import type { Transaction } from '../types/pos';
 
 const viteEnv = (import.meta as { env?: Record<string, string | undefined> }).env;
 const FIREBASE_API_KEY =
-  viteEnv?.VITE_FIREBASE_API_KEY || 'AIzaSyBGkDXr7VpXPWNhXlSyB1YFiqjYPv6si9o';
-const FIREBASE_PROJECT_ID = viteEnv?.VITE_FIREBASE_PROJECT_ID || 'velo-enterprise';
+  viteEnv?.VITE_FIREBASE_API_KEY || 'AIzaSyA95M2DUnzXS3n7P4bwM4Eh8I0Is-vHF6A';
+const FIREBASE_PROJECT_ID = viteEnv?.VITE_FIREBASE_PROJECT_ID || 'velo-erp-80274';
 const MIDTRANS_GATEWAY_URL =
   viteEnv?.VITE_MIDTRANS_GATEWAY_URL ||
-  'https://velo-midtrans-gateway.koperasippasejahtera-bib.workers.dev';
+  'https://velo.veloerpsystem.workers.dev';
 
 let cachedAuth: { idToken: string; uid: string; email?: string; expiresAt: number } | null = null;
 

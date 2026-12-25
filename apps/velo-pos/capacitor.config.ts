@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.nusapos.app',
+  appId: 'com.eightstudio.velo.pos',
   appName: 'Velo POS',
   webDir: 'dist',
   server: {

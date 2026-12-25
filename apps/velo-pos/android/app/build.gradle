@@ -4,7 +4,7 @@ android {
     namespace = "com.nusapos.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.nusapos.app"
+        applicationId "com.eightstudio.velo.pos"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 29
