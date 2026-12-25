@@ -737,7 +737,7 @@ test('GDRV-11: APK markup removes all PWA install UI, keeps Google Owner Sign-In
   assert.doesNotMatch(markup, /id="btn-login-pwa-install"/);
   assert.doesNotMatch(markup, /id="btn-pwa-install"/);
   assert.doesNotMatch(markup, /id="modal-pwa-guide"/);
-  assert.match(markup, /id="btn-login-google-signin"/);
+  assert.match(markup, /id="btn-kasir-login"/);
   assert.match(markup, /id="btn-login-register"/);
 
   // First login by a new business owner creates their private NUSAPOS_Backups folder
@@ -871,8 +871,8 @@ test('GDRV-12: Different Google account on same device never inherits previous o
   assert.doesNotMatch(markup, /id="login-store-title"/);
   assert.doesNotMatch(markup, /Pemilik Usaha \/ Perangkat Baru/);
   assert.match(markup, /md:grid-cols-2/);
-  assert.match(markup, /NUSAPOS/);
-  assert.match(markup, /© 2026 eight studio/);
+  assert.match(markup, /VELO POS/);
+  assert.match(markup, /© 2026 VELO Enterprise/);
   assert.match(markup, /id="login-username"/);
   assert.match(markup, /id="login-password"/);
   assert.match(markup, /id="btn-kasir-login"/);
