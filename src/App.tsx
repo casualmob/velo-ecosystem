@@ -80,7 +80,7 @@ export default function App() {
   }, []);
 
   const fetchHubState = useCallback(async () => {
-    const res = await fetchWithRetry('/api/hub/state');
+    const res = await veloFetch('/api/hub/state');
     if (!res.ok) throw new Error('Gagal memuat Velo Hub');
     const json = (await res.json()) as HubStateSnapshot;
     setHubSnapshot(json);
@@ -88,7 +88,7 @@ export default function App() {
   }, []);
 
   const fetchSubsDashboard = useCallback(async () => {
-    const res = await fetchWithRetry('/api/subs/dashboard');
+    const res = await veloFetch('/api/subs/dashboard');
     if (!res.ok) throw new Error('Gagal memuat Velo Subs');
     const json = (await res.json()) as SubsDashboardData;
     setSubsData(json);
