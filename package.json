@@ -12,7 +12,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test:shared": "tsx --test packages/shared/src/shared.test.ts",
-    "build:exe": "vite build && npx electron-builder --win nsis",
+    "build:exe": "vite build && npx electron-builder --win nsis --publish never",
     "build:apk:ops": "vite build && npx cap sync android",
     "build:apk:ess": "VELO_APK_TARGET=ess vite build && VELO_APK_TARGET=ess npx cap sync android"
   },
