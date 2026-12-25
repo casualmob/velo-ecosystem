@@ -1434,19 +1434,19 @@ test('GDRV-19: selectBranch updates persistent session via persistActiveSession 
   assert.ok(persistIdx > -1 && reloadIdx > -1 && persistIdx < reloadIdx, 'persistActiveSession must run before loadFromIndexedDB');
 });
 
-test('GDRV-20: Android APK outputs as NUSAPOS.apk and uses custom NUSAPOS launcher icons instead of Capacitor defaults', () => {
+test('GDRV-20: Android APK outputs as Velo-POS.apk and uses custom launcher icons instead of Capacitor defaults', () => {
   const gradleSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'android/app/build.gradle'),
     'utf8'
   );
-  assert.match(gradleSrc, /outputFileName\s*=\s*"NUSAPOS\.apk"/);
+  assert.match(gradleSrc, /outputFileName\s*=\s*"Velo-POS\.apk"/);
 
   const workflowSrc = fs.readFileSync(
-    path.resolve(process.cwd(), '.github/workflows/android-apk.yml'),
+    path.resolve(process.cwd(), '../../.github/workflows/build-installers.yml'),
     'utf8'
   );
-  assert.match(workflowSrc, /path:\s*android\/app\/build\/outputs\/apk\/debug\/NUSAPOS\.apk/);
-  assert.match(workflowSrc, /name:\s*NUSAPOS/);
+  assert.match(workflowSrc, /path:\s*apps\/velo-pos\/android\/app\/build\/outputs\/apk\/debug\/Velo-POS\.apk/);
+  assert.match(workflowSrc, /name:\s*Velo-POS-APK/);
 
   const bgXml = fs.readFileSync(
     path.resolve(process.cwd(), 'android/app/src/main/res/values/ic_launcher_background.xml'),
