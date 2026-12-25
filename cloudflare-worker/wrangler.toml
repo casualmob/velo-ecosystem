@@ -1,0 +1,12 @@
+name = "velo"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+
+[vars]
+MIDTRANS_IS_PRODUCTION = "false"
+FROM_EMAIL = "license@velo.eightstudio.id"
+
+# Aktifkan KV untuk produksi di Cloudflare Dashboard:
+# [[kv_namespaces]]
+# binding = "VELO_KV"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"

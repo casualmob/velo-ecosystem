@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Poppins', Arial, Helvetica, sans-serif;
+    --font-sans: 'Poppins', Arial, Helvetica, sans-serif;
+    --font-mono: 'Poppins', Arial, Helvetica, sans-serif;
+  }
+
+  body, button, input, select, textarea {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #EEF1FB;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.velo-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.velo-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.velo-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+.velo-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}

@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+cloudflare-worker/.dev.vars
+.velo-data/
+dist-electron/
+android/

@@ -1,0 +1,79 @@
+name: Build & Release Velo Installers (.exe & .apk)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --legacy-peer-deps
+      - run: npm run lint
+      - run: npm run test:shared
+      - run: npm install --no-save electron electron-builder
+      - run: npm run build:exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velo-Suite-Setup-exe
+          path: dist-electron/Velo-Suite-Setup.exe
+
+  build-android-apks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install --legacy-peer-deps
+      - run: npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+      - name: Build Velo Operations APK (POS + Flow)
+        run: |
+          npm run build
+          npx cap add android
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+          mkdir -p ../release-apks
+          cp app/build/outputs/apk/debug/*.apk ../release-apks/Velo-Operations.apk
+      - name: Build Velo ESS APK (Absensi HP)
+        run: |
+          rm -rf android
+          VELO_APK_TARGET=ess npm run build
+          VELO_APK_TARGET=ess npx cap add android
+          VELO_APK_TARGET=ess npx cap sync android
+          cd android && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/*.apk ../release-apks/Velo-ESS.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velo-Android-APKs
+          path: release-apks/*.apk
+
+  publish-release:
+    needs: [build-windows-exe, build-android-apks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-latest
+          name: Velo Ecosystem — Latest Installers (.exe & .apk)
+          files: |
+            release-assets/Velo-Suite-Setup.exe
+            release-assets/Velo-Operations.apk
+            release-assets/Velo-ESS.apk
