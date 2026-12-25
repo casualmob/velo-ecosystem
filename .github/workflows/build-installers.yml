@@ -10,7 +10,56 @@ permissions:
   contents: write
 
 jobs:
-  build-windows-exe:
+  build-velo-pos-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Install & Test Real Velo POS (ex-NusaPOS)
+        working-directory: apps/velo-pos
+        run: |
+          npm install --legacy-peer-deps
+          npx tsx --test $(find src -name '*.test.ts' | sort)
+          npm run build
+          npx cap sync android
+      - name: Build Velo-POS.apk
+        working-directory: apps/velo-pos/android
+        run: |
+          chmod +x gradlew || true
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velo-POS-APK
+          path: apps/velo-pos/android/app/build/outputs/apk/debug/Velo-POS.apk
+
+  build-velo-pos-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Velo-POS-Setup.exe
+        working-directory: apps/velo-pos
+        run: |
+          npm install --legacy-peer-deps
+          npm install --no-save --legacy-peer-deps electron electron-builder
+          npm run build:exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Velo-POS-EXE
+          path: apps/velo-pos/dist-electron/Velo-POS-Setup.exe
+
+  build-velo-suite-exe:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,62 +80,8 @@ jobs:
           name: Velo-Suite-Setup-exe
           path: dist-electron/Velo-Suite-Setup.exe
 
-  build-android-apks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: npm install --legacy-peer-deps
-      - run: npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
-      - name: Build Velo Operations APK (POS + Flow)
-        env:
-          VITE_APP_TARGET: ops
-          VITE_CLOUDFLARE_WORKER_URL: https://velo.veloerpsystem.workers.dev
-          VITE_INSTALLER_BASE_URL: https://github.com/casualmob/velo-ecosystem/releases/latest/download
-        run: |
-          npm run build
-          npx cap add android
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for dir in android/app/src/main/res/mipmap-*; do
-            cp resources/icon-ops.png "$dir/ic_launcher.png"
-            cp resources/icon-ops.png "$dir/ic_launcher_round.png"
-            cp resources/icon-ops.png "$dir/ic_launcher_foreground.png"
-          done
-          npx cap sync android
-          cd android && ./gradlew assembleDebug
-          mkdir -p ../release-apks
-          cp app/build/outputs/apk/debug/*.apk ../release-apks/Velo-Operations.apk
-      - name: Build Velo ESS APK (Absensi HP)
-        env:
-          VITE_APP_TARGET: ess
-          VITE_CLOUDFLARE_WORKER_URL: https://velo.veloerpsystem.workers.dev
-          VITE_INSTALLER_BASE_URL: https://github.com/casualmob/velo-ecosystem/releases/latest/download
-        run: |
-          rm -rf android
-          VELO_APK_TARGET=ess npm run build
-          VELO_APK_TARGET=ess npx cap add android
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for dir in android/app/src/main/res/mipmap-*; do
-            cp resources/icon-ess.png "$dir/ic_launcher.png"
-            cp resources/icon-ess.png "$dir/ic_launcher_round.png"
-            cp resources/icon-ess.png "$dir/ic_launcher_foreground.png"
-          done
-          VELO_APK_TARGET=ess npx cap sync android
-          cd android && ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/*.apk ../release-apks/Velo-ESS.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Velo-Android-APKs
-          path: release-apks/*.apk
-
   publish-release:
-    needs: [build-windows-exe, build-android-apks]
+    needs: [build-velo-pos-apk, build-velo-pos-exe, build-velo-suite-exe]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -98,6 +93,6 @@ jobs:
           tag_name: v1.0.0-latest
           name: Velo Ecosystem — Latest Installers (.exe & .apk)
           files: |
+            release-assets/Velo-POS.apk
+            release-assets/Velo-POS-Setup.exe
             release-assets/Velo-Suite-Setup.exe
-            release-assets/Velo-Operations.apk
-            release-assets/Velo-ESS.apk

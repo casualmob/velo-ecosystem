@@ -9,4 +9,4 @@ coverage/
 cloudflare-worker/.dev.vars
 .velo-data/
 dist-electron/
-android/
+/android/

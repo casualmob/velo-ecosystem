@@ -73,14 +73,14 @@ const INSTALLER_PACKAGES: Record<
   pos: [
     {
       target: 'Windows Desktop (.exe)',
-      filename: 'Velo-Suite-Setup.exe',
-      notes: 'Installer Electron (Hub + POS + Flow + HRIS) dengan SQLite lokal & cetak thermal',
+      filename: 'Velo-POS-Setup.exe',
+      notes: 'Velo POS Desktop (ex-NusaPOS) Offline SQLite, Cetak Thermal & Barcode',
       icon: 'desktop',
     },
     {
       target: 'Android Tablet / HP (.apk)',
-      filename: 'Velo-Operations.apk',
-      notes: 'Build Capacitor 8 untuk kasir mobile POS, Bluetooth printer & multi-role',
+      filename: 'Velo-POS.apk',
+      notes: 'Velo POS Android Asli (SQLite, Bluetooth Printer, Barcode Scanner, LAN Sync)',
       icon: 'mobile',
     },
   ],
