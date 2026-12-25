@@ -25,6 +25,7 @@
     "files": ["dist/**/*", "electron/**/*"],
     "win": {
       "target": "nsis",
+      "icon": "resources/icon-win.png",
       "artifactName": "Velo-Suite-Setup.exe"
     }
   },

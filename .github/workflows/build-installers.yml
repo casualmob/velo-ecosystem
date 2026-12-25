@@ -50,6 +50,12 @@ jobs:
         run: |
           npm run build
           npx cap add android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in android/app/src/main/res/mipmap-*; do
+            cp resources/icon-ops.png "$dir/ic_launcher.png"
+            cp resources/icon-ops.png "$dir/ic_launcher_round.png"
+            cp resources/icon-ops.png "$dir/ic_launcher_foreground.png"
+          done
           npx cap sync android
           cd android && ./gradlew assembleDebug
           mkdir -p ../release-apks
@@ -62,6 +68,12 @@ jobs:
           rm -rf android
           VELO_APK_TARGET=ess npm run build
           VELO_APK_TARGET=ess npx cap add android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in android/app/src/main/res/mipmap-*; do
+            cp resources/icon-ess.png "$dir/ic_launcher.png"
+            cp resources/icon-ess.png "$dir/ic_launcher_round.png"
+            cp resources/icon-ess.png "$dir/ic_launcher_foreground.png"
+          done
           VELO_APK_TARGET=ess npx cap sync android
           cd android && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/*.apk ../release-apks/Velo-ESS.apk
