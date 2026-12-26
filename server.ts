@@ -1480,6 +1480,28 @@ async function startServer() {
     return { ok: true, role: roleStr, appModule: mod };
   }
 
+  app.post('/api/hub/sync-firebase-account', async (req, res) => {
+    const acc = req.body as Record<string, unknown> | undefined;
+    if (!acc || !acc.username || !acc.email) {
+      res.status(400).json({ ok: false, error: 'Invalid account payload' });
+      return;
+    }
+    const result = await syncHubAccountToFirebase({
+      id: String(acc.id || `acc-${Date.now()}`),
+      username: String(acc.username),
+      fullName: String(acc.fullName || acc.username),
+      email: String(acc.email),
+      role: (acc.role as UserRole) || 'pos_kasir',
+      appModule: (acc.appModule as VeloModuleId) || 'pos',
+      assignedUnitId: String(acc.assignedUnitId || 'unit-kemang'),
+      assignedUnitName: String(acc.assignedUnitName || 'Cabang Kemang'),
+      active: acc.active !== false,
+      pinCode: String(acc.pinCode || '1234'),
+      lastActiveAt: new Date().toISOString(),
+    });
+    res.json({ ok: result.synced, uid: result.uid, reason: result.reason });
+  });
+
   app.post('/api/hub/accounts', async (req, res) => {
     const state = await getDbState();
     const { username, fullName, email, role, assignedUnitId, pinCode } = req.body ?? {};

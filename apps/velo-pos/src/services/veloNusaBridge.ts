@@ -32,8 +32,13 @@ async function lookupHubAccountInFirestore(
   if (!clean) return null;
   const fieldPath = clean.includes('@') ? 'email' : 'username';
   try {
+    let token = idToken;
+    if (!token) {
+      const anon = await ensureVeloRestAuth();
+      token = anon?.idToken;
+    }
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (idToken) headers.Authorization = `Bearer ${idToken}`;
+    if (token) headers.Authorization = `Bearer ${token}`;
     const res = await fetch(
       `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents:runQuery?key=${FIREBASE_API_KEY}`,
       {

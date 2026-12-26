@@ -99,12 +99,28 @@ export async function veloFetch(input: RequestInfo | URL, init?: RequestInit): P
         urlStr.startsWith('/api/midtrans/') ||
         urlStr.startsWith('/api/trial/'))
     ) {
+      const parsedBody = parseBody(init?.body);
       const result = processDemoHubRequest(
         window.localStorage,
         urlStr,
         method,
-        parseBody(init?.body),
+        parsedBody,
       );
+      if (
+        result.status < 400 &&
+        urlStr.startsWith('/api/hub/accounts') &&
+        (method === 'POST' || method === 'PATCH' || method === 'PUT')
+      ) {
+        const snap = result.data as { accounts?: Array<Record<string, unknown>> } | undefined;
+        const latestAcc = snap?.accounts?.[0];
+        if (latestAcc) {
+          void fetch('/api/hub/sync-firebase-account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(latestAcc),
+          }).catch(() => {});
+        }
+      }
       return new Response(JSON.stringify(result.data), {
         status: result.status,
         headers: { 'Content-Type': 'application/json' },
