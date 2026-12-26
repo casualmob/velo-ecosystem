@@ -738,7 +738,8 @@ test('GDRV-11: APK markup removes all PWA install UI, keeps Google Owner Sign-In
   assert.doesNotMatch(markup, /id="btn-pwa-install"/);
   assert.doesNotMatch(markup, /id="modal-pwa-guide"/);
   assert.match(markup, /id="btn-kasir-login"/);
-  assert.match(markup, /id="btn-login-register"/);
+  assert.doesNotMatch(markup, /id="btn-login-register"/);
+  assert.match(markup, /Velo Hub/);
 
   // First login by a new business owner creates their private NUSAPOS_Backups folder
   let folderCreated = false;

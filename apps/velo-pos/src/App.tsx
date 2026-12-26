@@ -388,8 +388,7 @@ export default function App() {
           return;
         }
 
-        const email = userInput.includes('@') ? userInput : `${userInput}@velo.id`;
-        const res = await signInCashierWithFirebase(email, passInput);
+        const res = await signInCashierWithFirebase(userInput, passInput);
         if (!res.ok || !res.uid) {
           if (errBox) {
             errBox.textContent = res.error || 'Email atau password kasir salah.';
@@ -398,17 +397,20 @@ export default function App() {
           return;
         }
 
-        const branchName = 'Mart Pusat';
+        const resolvedEmail = res.email || (userInput.includes('@') ? userInput : `${userInput}@kopinusantara.id`);
+        const branchId = res.branchId || 'mart-pusat';
+        const branchName = res.branchName || 'Mart Pusat';
+        const cashierName = res.fullName || resolvedEmail.split('@')[0];
         const storeObj = {
-          id: 'mart-pusat',
-          branch_id: 'mart-pusat',
+          id: branchId,
+          branch_id: branchId,
           name: branchName,
           address: 'VELO Enterprise',
           taxRate: 0,
           serviceRate: 0,
           terminalId: 'K01',
-          cashierName: email.split('@')[0],
-          username: email,
+          cashierName,
+          username: resolvedEmail,
         };
         if (typeof window.app?.enterPosBranchFromGoogle === 'function') {
           await window.app.enterPosBranchFromGoogle(storeObj);
@@ -416,7 +418,7 @@ export default function App() {
           await window.app?.completeOnboardingSession?.({
             store: storeObj,
             storeName: branchName,
-            ownerName: email.split('@')[0],
+            ownerName: cashierName,
           });
         }
         document.getElementById('view-login-kasir')?.classList.add('hidden');

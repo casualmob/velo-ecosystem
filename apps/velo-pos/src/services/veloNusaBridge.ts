@@ -10,17 +10,100 @@ const MIDTRANS_GATEWAY_URL =
 
 let cachedAuth: { idToken: string; uid: string; email?: string; expiresAt: number } | null = null;
 
-export async function signInCashierWithFirebase(
-  email: string,
-  password: string
-): Promise<{ ok: boolean; uid?: string; email?: string; error?: string }> {
+function normalizeFirebasePassword(raw: string): string {
+  const trimmed = String(raw || '').trim();
+  if (trimmed.length >= 6) return trimmed;
+  return `${trimmed || '1234'}#velo`;
+}
+
+async function lookupHubAccountInFirestore(
+  identifier: string,
+  idToken?: string
+): Promise<{
+  email?: string;
+  username?: string;
+  fullName?: string;
+  assignedUnitId?: string;
+  assignedUnitName?: string;
+  role?: string;
+  active?: boolean;
+} | null> {
+  const clean = identifier.trim().toLowerCase();
+  if (!clean) return null;
+  const fieldPath = clean.includes('@') ? 'email' : 'username';
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (idToken) headers.Authorization = `Bearer ${idToken}`;
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents:runQuery?key=${FIREBASE_API_KEY}`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: 'hub_accounts' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath },
+                op: 'EQUAL',
+                value: { stringValue: clean },
+              },
+            },
+            limit: 1,
+          },
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{
+      document?: { fields?: Record<string, { stringValue?: string; booleanValue?: boolean }> };
+    }>;
+    const fields = rows.find((r) => r.document?.fields)?.document?.fields;
+    if (!fields) return null;
+    return {
+      email: fields.email?.stringValue,
+      username: fields.username?.stringValue,
+      fullName: fields.fullName?.stringValue,
+      assignedUnitId: fields.assignedUnitId?.stringValue,
+      assignedUnitName: fields.assignedUnitName?.stringValue,
+      role: fields.role?.stringValue,
+      active: fields.active?.booleanValue,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function signInCashierWithFirebase(
+  emailOrUsername: string,
+  password: string
+): Promise<{
+  ok: boolean;
+  uid?: string;
+  email?: string;
+  fullName?: string;
+  branchId?: string;
+  branchName?: string;
+  role?: string;
+  error?: string;
+}> {
+  try {
+    const trimmedInput = emailOrUsername.trim();
+    const hubMetaPre = await lookupHubAccountInFirestore(trimmedInput);
+    if (hubMetaPre && hubMetaPre.active === false) {
+      return { ok: false, error: 'Akun ini dinonaktifkan oleh Owner di Velo Hub.' };
+    }
+    const email =
+      hubMetaPre?.email ||
+      (trimmedInput.includes('@') ? trimmedInput.toLowerCase() : `${trimmedInput.toLowerCase()}@kopinusantara.id`);
+    const normalizedPass = normalizeFirebasePassword(password);
+
     const res = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, returnSecureToken: true }),
+        body: JSON.stringify({ email, password: normalizedPass, returnSecureToken: true }),
       }
     );
     const data = (await res.json()) as {
@@ -39,7 +122,19 @@ export async function signInCashierWithFirebase(
       email: data.email || email,
       expiresAt: Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000,
     };
-    return { ok: true, uid: data.localId, email: data.email || email };
+    const hubMeta = hubMetaPre || (await lookupHubAccountInFirestore(data.email || email, data.idToken));
+    if (hubMeta && hubMeta.active === false) {
+      return { ok: false, error: 'Akun ini dinonaktifkan oleh Owner di Velo Hub.' };
+    }
+    return {
+      ok: true,
+      uid: data.localId,
+      email: data.email || email,
+      fullName: hubMeta?.fullName,
+      branchId: hubMeta?.assignedUnitId,
+      branchName: hubMeta?.assignedUnitName,
+      role: hubMeta?.role,
+    };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Gagal login Firebase.' };
   }

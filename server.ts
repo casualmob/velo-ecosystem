@@ -36,7 +36,7 @@ import {
   verifySecretScrypt,
   type VeloDatabaseState,
 } from './server/store.ts';
-import { getFirebaseBridgeStatus, syncOpToFirestore } from './server/firebaseBridge.ts';
+import { getFirebaseBridgeStatus, syncHubAccountToFirebase, syncOpToFirestore } from './server/firebaseBridge.ts';
 import {
   maskOtpDestination,
   normalizePhoneDigits,
@@ -1518,6 +1518,7 @@ async function startServer() {
     });
     if (audit) state.auditLogs.unshift(audit);
     persistDbState(state);
+    void syncHubAccountToFirebase(newAccount);
     res.status(201).json(buildHubSnapshot(state));
   });
 
@@ -1565,6 +1566,7 @@ async function startServer() {
     });
     if (audit) state.auditLogs.unshift(audit);
     persistDbState(state);
+    void syncHubAccountToFirebase(account);
     res.json(buildHubSnapshot(state));
   });
 
@@ -1612,6 +1614,7 @@ async function startServer() {
     });
     if (audit) state.auditLogs.unshift(audit);
     persistDbState(state);
+    void syncHubAccountToFirebase(account);
     res.json(buildHubSnapshot(state));
   });
 
@@ -1633,6 +1636,7 @@ async function startServer() {
     });
     if (audit) state.auditLogs.unshift(audit);
     persistDbState(state);
+    void syncHubAccountToFirebase({ ...removed, active: false });
     res.json(buildHubSnapshot(state));
   });
 
