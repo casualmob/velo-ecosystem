@@ -247,24 +247,8 @@
                                 </button>
                             </div>
 
-                            <!-- Admin Access -->
-                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                                <div class="flex items-center gap-4 mb-4">
-                                    <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-red-600">
-                                        <i class="fa-solid fa-user-shield text-2xl"></i>
-                                    </div>
-                                    <div>
-                                        <h3 class="font-bold text-gray-800">Akses Admin</h3>
-                                        <p class="text-xs text-gray-500">Pengaturan tingkat lanjut</p>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-600 mb-6">Masuk ke mode admin untuk mengelola produk, stok kamera, laporan lengkap, dan pengaturan cabang.</p>
-                                
-                                <button onclick="app.switchToAdminMode()" class="w-full py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-lock"></i>
-                                    <span>Masuk Menu Admin</span>
-                                </button>
-                            </div>
+                            <!-- Printer Bluetooth (Full width on md since Admin Access removed) -->
+                            <div class="hidden"></div>
 
                             <!-- Sinkronisasi Google Drive (Dihapus — diganti VELO Firebase) -->
                             <div class="hidden">
@@ -397,8 +381,8 @@
                     </div>
                 </nav>
                 <div class="p-4 border-t border-gray-200">
-                    <button onclick="app.switchToKasirMode()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition text-sm font-bold overflow-hidden shadow-sm border border-red-100 mb-3">
-                        <i class="fa-solid fa-right-from-bracket"></i> <span class="sidebar-text">Kembali ke Kasir</span>
+                    <button onclick="app.logoutKasir()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition text-sm font-bold overflow-hidden shadow-sm border border-red-100 mb-3">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="sidebar-text">Keluar Akun</span>
                     </button>
                     
                     <button onclick="app.openBluetoothModal()" id="btn-status" class="w-full flex items-center justify-between gap-2 px-4 py-2.5 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm font-bold overflow-hidden shadow-sm border border-gray-200">

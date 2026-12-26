@@ -112,12 +112,15 @@ export async function veloFetch(input: RequestInfo | URL, init?: RequestInit): P
         (method === 'POST' || method === 'PATCH' || method === 'PUT')
       ) {
         const snap = result.data as { accounts?: Array<Record<string, unknown>> } | undefined;
-        const latestAcc = snap?.accounts?.[0];
-        if (latestAcc) {
+        const accIdMatch = urlStr.match(/^\/api\/hub\/accounts\/([^/?]+)/);
+        const targetAcc = accIdMatch
+          ? snap?.accounts?.find((a) => String(a.id) === decodeURIComponent(accIdMatch[1]))
+          : snap?.accounts?.[0];
+        if (targetAcc) {
           void fetch('/api/hub/sync-firebase-account', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(latestAcc),
+            body: JSON.stringify(targetAcc),
           }).catch(() => {});
         }
       }

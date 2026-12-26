@@ -140,6 +140,13 @@ export async function syncHubAccountToFirebase(
       }),
     });
 
+    if (!docRes.ok) {
+      const errTxt = await docRes.text().catch(() => '');
+      console.warn('[FirebaseBridge] Firestore hub_accounts write failed:', docRes.status, errTxt);
+    } else {
+      console.log(`[FirebaseBridge] Synced Hub account ${account.username} (${account.email}) -> Firebase Auth + Firestore`);
+    }
+
     return {
       synced: docRes.ok,
       uid,

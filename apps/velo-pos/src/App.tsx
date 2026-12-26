@@ -370,8 +370,51 @@ export default function App() {
     const appObj = window.app as Record<string, unknown> | undefined;
     const origProcessPayment = appObj?.processPayment;
 
-    // Override submitKasirLogin so email/password signs in via VELO Firebase (never asks for Google Drive)
+    // Override submitKasirLogin, switchToAdminMode, and logoutKasir for Velo Hub role-based routing (zero device Admin PIN)
     if (appObj) {
+      const enterAdminDirect = (tab = 'dashboard') => {
+        const st = (appObj.state || {}) as Record<string, unknown>;
+        st.currentMode = 'admin';
+        st.isAdminAuthenticated = true;
+        document.getElementById('view-login-kasir')?.classList.add('hidden');
+        document.getElementById('modal-admin')?.classList.add('hidden');
+        document.getElementById('app-kasir')?.classList.add('hidden');
+        document.getElementById('app-admin')?.classList.remove('hidden');
+        (appObj as { switchAdminTab?: (t: string) => void }).switchAdminTab?.(tab);
+      };
+
+      const enterKasirDirect = () => {
+        const st = (appObj.state || {}) as Record<string, unknown>;
+        st.currentMode = 'kasir';
+        document.getElementById('view-login-kasir')?.classList.add('hidden');
+        document.getElementById('app-admin')?.classList.add('hidden');
+        document.getElementById('app-kasir')?.classList.remove('hidden');
+        (appObj as { nav?: (tab: string) => void }).nav?.('pos');
+      };
+
+      appObj.switchToAdminMode = () => {
+        const role = localStorage.getItem('velo_pos_hub_role') || 'pos_kasir';
+        if (role === 'pos_admin' || role === 'owner') {
+          enterAdminDirect('dashboard');
+          return;
+        }
+        (appObj as { showToast?: (msg: string, type?: string) => void }).showToast?.(
+          'Akses Menu Admin hanya untuk akun POS Admin dari Velo Hub.',
+          'warning'
+        );
+      };
+
+      const origLogoutKasir = appObj.logoutKasir as (() => Promise<void> | void) | undefined;
+      appObj.logoutKasir = async () => {
+        localStorage.removeItem('velo_pos_hub_role');
+        if (typeof origLogoutKasir === 'function') {
+          await origLogoutKasir.call(appObj);
+        }
+        document.getElementById('app-admin')?.classList.add('hidden');
+        document.getElementById('app-kasir')?.classList.add('hidden');
+        document.getElementById('view-login-kasir')?.classList.remove('hidden');
+      };
+
       appObj.submitKasirLogin = async () => {
         const userInput = (document.getElementById('login-username') as HTMLInputElement | null)?.value?.trim() || '';
         const passInput = (document.getElementById('login-password') as HTMLInputElement | null)?.value || '';
@@ -397,6 +440,9 @@ export default function App() {
           return;
         }
 
+        const hubRole = res.role || 'pos_kasir';
+        localStorage.setItem('velo_pos_hub_role', hubRole);
+
         const resolvedEmail = res.email || (userInput.includes('@') ? userInput : `${userInput}@kopinusantara.id`);
         const branchId = res.branchId || 'mart-pusat';
         const branchName = res.branchName || 'Mart Pusat';
@@ -421,10 +467,12 @@ export default function App() {
             ownerName: cashierName,
           });
         }
-        document.getElementById('view-login-kasir')?.classList.add('hidden');
-        document.getElementById('app-admin')?.classList.add('hidden');
-        document.getElementById('app-kasir')?.classList.remove('hidden');
-        (appObj as { nav?: (tab: string) => void }).nav?.('pos');
+
+        if (hubRole === 'pos_admin' || hubRole === 'owner') {
+          enterAdminDirect('dashboard');
+        } else {
+          enterKasirDirect();
+        }
       };
     }
 

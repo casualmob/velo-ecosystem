@@ -621,11 +621,19 @@ export function processDemoHubRequest(
     const derivedMod = getModuleForRole(requestedRole);
     const unit =
       snapshot.branches.find((b) => b.id === body.assignedUnitId) ?? snapshot.branches[0];
+    const cleanUsername = String(body.username ?? `user_${nowMs.toString().slice(-4)}`)
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '_');
+    const resolvedEmail =
+      typeof body.email === 'string' && body.email.trim()
+        ? body.email.trim().toLowerCase()
+        : `${cleanUsername}@kopinusantara.id`;
     const newAcc: UserAccountRecord = {
       id: `demo-acc-${nowMs}`,
-      username: String(body.username ?? `user_${nowMs.toString().slice(-4)}`),
+      username: cleanUsername,
       fullName: String(body.fullName ?? 'Karyawan Simulasi'),
-      email: String(body.email ?? 'simulasi@velo.local'),
+      email: resolvedEmail,
       role: requestedRole,
       appModule: derivedMod === 'hub' ? 'pos' : derivedMod,
       assignedUnitId: unit?.id ?? 'demo-unit-1',
