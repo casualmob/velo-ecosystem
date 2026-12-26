@@ -178,7 +178,7 @@ test('Cashier settings omits Backup & Google Drive while Admin has dedicated Pan
   assert.doesNotMatch(markup, /id="kasir-gdrive-email"/);
   assert.doesNotMatch(markup, /Storage &amp; API|Storage & API/);
   assert.match(markup, /id="tab-btn-branch_monitor"/);
-  assert.match(markup, /id="tab-btn-storage" class="hidden"/);
+  assert.match(markup, /switchAdminTab\('storage'\)" class="hidden" id="tab-btn-storage"/);
 });
 
 test('Onboarding modal is Google-first without username/restore buttons, owner enters Admin Mode first, and modal has no duplicate branch monitor', () => {
